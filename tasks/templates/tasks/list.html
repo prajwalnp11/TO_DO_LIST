@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar Tasks - Decent To-Do App</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Link to external CSS stylesheet -->
+    <link rel="stylesheet" href="{% static 'tasks/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 style="margin:1rem auto 0 auto;text-align: center;">Daily Tasks Manger</h1>
+            
+        </header>
+
+        <!-- New Task Form -->
+        <form method="POST" class="task-form" style="margin:2rem auto 0 auto;text-align: center;">
+            {% csrf_token %}
+            <div class="input-group" style="margin:1 rem auto 0 auto;text-align: center;">
+                <label for="title">Task Title</label>
+                <input type="text" id="title" name="title" placeholder="What needs to be done?" required autocomplete="off">
+            </div>
+            
+            <div class="form-row" style="margin:2rem auto 0 auto;text-align: center;">
+                <div class="input-group">
+                    <label for="due_date">Due Date & Time</label>
+                    <input type="datetime-local" id="due_date" name="due_date">
+                </div>
+                <div class="input-group" style="justify-content: flex-end;">
+                    <button type="submit" class="btn-submit">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        Add Task
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Task List -->
+        <div class="tasks-container" style="margin:2rem auto 0 auto;text-align: center;">
+            <h2 class="section-title">Your Workflow</h2>
+            
+            {% if tasks %}
+                <ul class="task-list" style="margin:2rem auto 0 auto;text-align: center;">
+                    {% for task in tasks %}
+                        <ul class="task-card {% if task.complete %}completed{% endif %}">
+                            <div class="task-info">
+                                <span class="task-title">{{ task.title }}</span>
+                                <div class="task-meta">
+                                    {% if task.due_date %}
+                                        <span class="due-date">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                            {{ task.due_date|date:"M d, Y H:i" }}
+                                        </span>
+                                    {% endif %}
+                                    
+                                    {% if task.complete %}
+                                        <span class="badge badge-completed">Completed</span>
+                                    {% else %}
+                                        <span class="badge badge-pending">In Progress</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="actions">
+                                {% if not task.complete %}
+                                    <a href="{% url 'complete_task' task.id %}" class="btn-action btn-complete" title="Mark as Completed">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </ul>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <p>No tasks currently scheduled. Add one above to get started!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
